@@ -38,6 +38,14 @@ Lupa usa el permiso de Internet para consultar el catálogo al pulsar Manga. Sol
 
 Ejecuta `Preparar-herramientas.ps1` una vez y `Compilar.ps1` para generar `Lupa.apk`. Se usan JDK 17 de Microsoft y Android SDK Platform / Build Tools 35 de Google. El script compila Java, produce DEX, alinea, firma y verifica la APK sin Gradle ni dependencias externas. La clave `lupa-local.jks` es exclusivamente local y permite instalar futuras actualizaciones; no se incluye en el repositorio. La contraseña de compilación está en el script y no debe tratarse como una clave de publicación.
 
+Para compilar Paleta desde la carpeta raíz, ejecuta `colores/Compilar.ps1` después de preparar las herramientas.
+
+## Trasladar el proyecto a otro equipo
+
+Clona este repositorio privado y ejecuta `Preparar-herramientas.ps1` en Windows PowerShell. Luego compila Lupa con `Compilar.ps1` y Paleta con `colores/Compilar.ps1`.
+
+Las claves `lupa-local.jks` y `colores/colores-local.jks` no se suben. Si quieres que las APK nuevas puedan actualizar las apps ya instaladas, copia ambas claves al otro equipo por separado y antes de compilar. Sin ellas se generarán claves nuevas y Android no aceptará esas APK como actualización de las actuales.
+
 ## Restaurar el asistente anterior
 
 Puedes seleccionar Google en los ajustes de asistente digital de Android. Los archivos para restaurar el rol anterior se mantienen locales porque dependen del teléfono conectado.
