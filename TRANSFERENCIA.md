@@ -1,0 +1,69 @@
+# Guía para continuar Lupa y Paleta en otro computador
+
+Esta guía sirve para llevar el proyecto a otro PC y continuar desde el estado actual.
+
+## Repositorio
+
+El proyecto está en el repositorio privado [FelipePra/LupaApp](https://github.com/FelipePra/LupaApp). El repositorio contiene el código fuente y la documentación de Lupa y Paleta. Para acceder desde otro equipo, inicia sesión con una cuenta que tenga acceso al repositorio.
+
+## Clonar y preparar Windows
+
+Instala Git para Windows y abre PowerShell. Clona el repositorio y entra en la carpeta:
+
+```powershell
+git clone https://github.com/FelipePra/LupaApp.git
+cd LupaApp
+```
+
+Prepara una vez las herramientas de compilación:
+
+```powershell
+.\Preparar-herramientas.ps1
+```
+
+El script descarga Microsoft JDK 17 y Android SDK Platform / Build Tools 35 desde Microsoft y Google. Las descargas se guardan en `tools/`, que Git ignora.
+
+## Compilar las aplicaciones
+
+Desde la raíz del proyecto:
+
+```powershell
+.\Compilar.ps1
+.\colores\Compilar.ps1
+```
+
+La primera orden genera `Lupa.apk`; la segunda genera `colores/Paleta.apk`. Los archivos de compilación y APK se quedan en el computador y no se suben al repositorio.
+
+## Claves de firma: necesarias para actualizar las apps instaladas
+
+Las claves se excluyen del repositorio por seguridad. Si las APK del nuevo PC deben actualizar Lupa y Paleta que ya están instaladas en el teléfono, transfiere de forma privada las claves del computador original **antes de compilar**:
+
+- `lupa-local.jks` → raíz de `LupaApp/`
+- `colores-local.jks` → `LupaApp/colores/`
+
+No las subas a GitHub ni las incluyas en una copia pública. Si compilas sin la clave original, el script crea una nueva y Android no permitirá instalar esa APK encima de la aplicación existente; desinstalarla podría borrar sus datos locales.
+
+Las paletas guardadas por Paleta se almacenan en los datos privados de la app en el teléfono. Esta guía y el repositorio no las respaldan ni las trasladan.
+
+## Qué contiene el proyecto
+
+- **Lupa**: buscador Android en Java, con interfaz de cristal, búsqueda local y accesos a Manga Blossom, Internet, YouTube, ChatGPT, apps, contactos y archivos autorizados.
+- **Paleta**: aplicación Android independiente para elegir fotos o tomar una foto, seleccionar hasta ocho colores, copiar sus códigos HEX y guardar paletas en el dispositivo.
+
+## Estado y próximo trabajo
+
+Paleta ya tiene código fuente y APK compilable. Se abrió en el teléfono y se abrió la cámara durante la revisión; falta completar una comprobación de selección de foto, toma de colores, guardado y borrado de paletas.
+
+El **widget de lectura todavía no está implementado**. El plan acordado es:
+
+- Mostrar automáticamente el último manga abierto, con título, portada y capítulo.
+- Tocar el widget para abrir ese capítulo en Manga Blossom.
+- Conservar el último dato visible sin conexión y actualizarlo cuando haya conexión.
+- Sincronizarlo con la cuenta iniciada en Lupa.
+- Registrar por separado la última lectura abierta; abrir un capítulo no debe marcarlo como leído.
+
+Para retomar el widget, revisa también el código de la web Manga Blossom y su integración de autenticación/base de datos. Esos archivos no forman parte de este repositorio Android. No publiques cambios en la web ni en producción sin autorización del usuario.
+
+## Instrucción para el siguiente asistente
+
+Lee este archivo junto con `README.md`, `DESIGN.md` y `PRODUCT.md`. Después continúa desde el estado descrito aquí, conserva privado el repositorio y mantén las claves de firma fuera de Git.
