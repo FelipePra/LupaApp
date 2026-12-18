@@ -1,0 +1,24 @@
+# Herramientas de compilación descargadas localmente
+/tools/
+/build/
+/**/build/
+
+# Firmas y paquetes generados
+*.jks
+*.keystore
+*.apk
+*.idsig
+
+# Estado específico del teléfono
+/asistente-anterior.json
+/Restaurar-asistente.ps1
+
+# Respaldos y capturas de revisión locales
+/respaldo-diseno-1.0/
+/.impeccable/
+/*-preview.png
+/preview.png
+/search-preview.png
+/minimal-search-preview.png
+
+# Índice local descargado por Android SDK
