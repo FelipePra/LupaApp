@@ -47,7 +47,7 @@ Las paletas guardadas por Paleta se almacenan en los datos privados de la app en
 
 ## Qué contiene el proyecto
 
-- **Lupa**: buscador Android en Java, con interfaz de cristal, búsqueda local y accesos a Manga Blossom, Internet, YouTube, ChatGPT, apps, contactos y archivos autorizados.
+- **Lupa**: buscador Android en Java, con interfaz de cristal, búsqueda local y accesos a Manga Blossom, Internet, YouTube, ChatGPT, apps, contactos y archivos autorizados. La versión 1.7 incorpora comandos de voz al pulsar el micrófono.
 - **Paleta**: aplicación Android independiente para elegir fotos o tomar una foto, seleccionar hasta ocho colores, copiar sus códigos HEX y guardar paletas en el dispositivo.
 
 ## Estado y próximo trabajo
@@ -61,6 +61,8 @@ El **widget de lectura todavía no está implementado**. El plan acordado es:
 - Conservar el último dato visible sin conexión y actualizarlo cuando haya conexión.
 - Sincronizarlo con la cuenta iniciada en Lupa.
 - Registrar por separado la última lectura abierta; abrir un capítulo no debe marcarlo como leído.
+
+Los comandos de voz se activan al pulsar el micrófono y decir «Jarvis» u «Oye Jarvis» en la misma frase. No hay escucha permanente de la palabra de activación. Para preguntas, Lupa comparte el texto con ChatGPT si la app acepta el intent; como alternativa copia la pregunta y abre ChatGPT para pegarla. Las órdenes de WhatsApp preparan el texto y requieren confirmación en Lupa y un toque final en Enviar dentro de WhatsApp.
 
 Para retomar el widget, revisa también el código de la web Manga Blossom y su integración de autenticación/base de datos. Esos archivos no forman parte de este repositorio Android. No publiques cambios en la web ni en producción sin autorización del usuario.
 

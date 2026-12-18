@@ -2,11 +2,13 @@
 
 Para trasladar el proyecto a otro equipo y continuar el trabajo, sigue [TRANSFERENCIA.md](TRANSFERENCIA.md).
 
-Lupa 1.6 para Android 11 o posterior, preparada para el Xiaomi 15T Pro con HyperOS 4.
+Lupa 1.7 para Android 11 o posterior, preparada para el Xiaomi 15T Pro con HyperOS 4.
 
 El botón GPT de la barra abre directamente la aplicación de ChatGPT instalada.
 
 El micrófono de la barra abre el reconocimiento de voz del teléfono. El servicio de voz procesa el audio según su configuración y devuelve el texto a Lupa para buscar. La app no solicita permiso de micrófono directamente.
+
+Di «Jarvis» o «Oye Jarvis» seguido de una pregunta para abrir ChatGPT, o de una orden como «abre YouTube». Para preparar un mensaje, di «Jarvis, manda un mensaje por WhatsApp a [contacto] diciendo [mensaje]». Lupa pide confirmación y abre WhatsApp con el texto listo; debes tocar Enviar en WhatsApp. El reconocimiento ocurre al pulsar el micrófono; Lupa no escucha continuamente en segundo plano.
 
 Escribe un título como «Blue Box» o su nombre alternativo. Toca «Manga Blossom · Leer» o pulsa Buscar en el teclado si el título coincide exactamente con una sola obra del catálogo local. Lupa abre /leer/ en Manga Blossom o en el navegador si falta la aplicación web. El lector gestiona el acceso, los capítulos disponibles y el progreso.
 
@@ -39,6 +41,8 @@ Lupa usa el permiso de Internet para consultar el catálogo al pulsar Manga. Sol
 ## Compilación
 
 Ejecuta `Preparar-herramientas.ps1` una vez y `Compilar.ps1` para generar `Lupa.apk`. Se usan JDK 17 de Microsoft y Android SDK Platform / Build Tools 35 de Google. El script compila Java, produce DEX, alinea, firma y verifica la APK sin Gradle ni dependencias externas. La clave `lupa-local.jks` es exclusivamente local y permite instalar futuras actualizaciones; no se incluye en el repositorio. La contraseña de compilación está en el script y no debe tratarse como una clave de publicación.
+
+La app oficial de ChatGPT no ofrece un enlace público documentado para rellenar automáticamente una pregunta dentro de su campo de texto. Lupa intenta compartir la pregunta con ChatGPT; si esa app no acepta el texto, copia la pregunta y abre ChatGPT para que puedas pegarla.
 
 Para compilar Paleta desde la carpeta raíz, ejecuta `colores/Compilar.ps1` después de preparar las herramientas.
 

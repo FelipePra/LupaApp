@@ -21,11 +21,13 @@ import java.io.*;
 import java.text.Normalizer;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.regex.*;
 import org.json.*;
 
 /** Local search with explicit Manga Blossom lookup. */
 public final class MainActivity extends Activity {
     static final int CONTACTS_REQUEST=11, TREE_REQUEST=12, ASSISTANT_REQUEST=13, VOICE_REQUEST=14;
+    static final String CHATGPT_PACKAGE="com.openai.chatgpt", WHATSAPP_PACKAGE="com.whatsapp";
     final Handler main=new Handler(Looper.getMainLooper());
     final ExecutorService worker=Executors.newFixedThreadPool(2);
     volatile List<Entry> apps=Collections.emptyList(), contacts=Collections.emptyList(), files=Collections.emptyList();
@@ -128,7 +130,7 @@ public final class MainActivity extends Activity {
         ImageButton magnifier=new ImageButton(this);magnifier.setImageDrawable(new Symbol("search",primary));magnifier.setBackground(touchSurface(Color.TRANSPARENT,24));magnifier.setContentDescription("Buscar. Mantén pulsado para abrir ajustes");magnifier.setOnClickListener(v->{search.requestFocus();((InputMethodManager)getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(search,InputMethodManager.SHOW_IMPLICIT);});magnifier.setOnLongClickListener(v->{showSettings();return true;});input.addView(magnifier,new LinearLayout.LayoutParams(dp(48),dp(48)));
         search=new EditText(this);search.setSingleLine(true);search.setTextSize(19);search.setTypeface(Typeface.create("sans-serif",Typeface.NORMAL));search.setLetterSpacing(-0.015f);search.setTextColor(text);search.setHintTextColor(muted);search.setHint("Buscar");search.setBackgroundColor(Color.TRANSPARENT);search.setPadding(dp(4),dp(6),dp(4),dp(6));search.setImeOptions(EditorInfo.IME_ACTION_SEARCH);search.setInputType(android.text.InputType.TYPE_CLASS_TEXT|android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);input.addView(search,new LinearLayout.LayoutParams(0,dp(48),1));
         ImageButton clear=new ImageButton(this);clear.setImageDrawable(new Symbol("close",muted));clear.setBackground(touchSurface(Color.TRANSPARENT,24));clear.setContentDescription("Borrar búsqueda");clear.setVisibility(View.GONE);clear.setOnClickListener(v->search.setText(""));input.addView(clear,new LinearLayout.LayoutParams(dp(48),dp(48)));
-        ImageButton voice=new ImageButton(this);voice.setImageDrawable(new Symbol("mic",primary));voice.setBackground(touchSurface(Color.TRANSPARENT,24));voice.setContentDescription("Buscar por voz");voice.setOnClickListener(v->startVoice());input.addView(voice,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        ImageButton voice=new ImageButton(this);voice.setImageDrawable(new Symbol("mic",primary));voice.setBackground(touchSurface(Color.TRANSPARENT,24));voice.setContentDescription("Buscar o ejecutar por voz");voice.setOnClickListener(v->startVoice());input.addView(voice,new LinearLayout.LayoutParams(dp(48),dp(48)));
         ImageButton chat=new ImageButton(this);chat.setBackground(touchSurface(Color.TRANSPARENT,24));chat.setBackgroundTintList(null);chat.setPadding(dp(11),dp(11),dp(11),dp(11));chat.setContentDescription("Abrir ChatGPT");chat.setImageResource(R.drawable.openai_mark);chat.setImageTintList(android.content.res.ColorStateList.valueOf(primary));chat.setOnClickListener(v->openChatGPT());input.addView(chat,new LinearLayout.LayoutParams(dp(48),dp(48)));root.addView(input);
         actions=new LinearLayout(this);actions.setOrientation(LinearLayout.HORIZONTAL);actions.setPadding(dp(4),dp(8),dp(4),dp(8));
         Button web=button("Internet");web.setCompoundDrawablesWithIntrinsicBounds(new Symbol("web",primary),null,null,null);web.setCompoundDrawablePadding(dp(8));web.setOnClickListener(v->external(false));
@@ -213,10 +215,85 @@ public final class MainActivity extends Activity {
         if(intent==null){message("ChatGPT no está instalado.");return;}
         try{startActivity(intent);finish();}catch(ActivityNotFoundException error){message("No se pudo abrir ChatGPT.");}
     }
+    String voiceCommand(String spoken){
+        Matcher wake=Pattern.compile("^\\s*(?:oye\\s+)?jarvis\\b[\\s,;:.!?¡¿-]*",Pattern.CASE_INSENSITIVE|Pattern.UNICODE_CASE).matcher(spoken==null?"":spoken);
+        return wake.find()?spoken.substring(wake.end()).trim():null;
+    }
+    String voiceWords(String value){return normalize(value).replaceAll("[^\\p{L}\\p{N}]"," ");}
+    void handleVoice(String spoken){
+        String command=voiceCommand(spoken);
+        if(command==null){search.setText(spoken);search.setSelection(search.length());return;}
+        if(command.isEmpty()){message("Di Jarvis y luego una pregunta o una accion.");return;}
+        String words=voiceWords(command);
+        Matcher whatsapp=Pattern.compile("^(?:manda|mandame|envia|enviame|enviale|escribe|dile)\\s+(?:un\\s+)?(?:mensaje(?:\\s+de\\s+whatsapp)?|whatsapp)(?:\\s+(?:por|en)\\s+whatsapp)?\\s+(?:a|para)\\s+(.+?)(?:\\s+(?:por|en)\\s+whatsapp)?\\s+(?:diciendo|que\\s+diga|con\\s+el\\s+mensaje)\\s+(.+)$").matcher(words);
+        if(whatsapp.matches()){
+            prepareVoiceWhatsApp(command.substring(whatsapp.start(1),whatsapp.end(1)).trim(),command.substring(whatsapp.start(2),whatsapp.end(2)).trim());return;
+        }
+        if(words.matches("^(?:manda|mandame|envia|enviame|escribe|dile)\\b.*\\bwhatsapp\\b.*")){
+            message("Para preparar un mensaje di: Jarvis, manda un mensaje por WhatsApp a [contacto] diciendo [mensaje].");return;
+        }
+        if(words.matches("^(?:busca|buscar)\\s+(?:en\\s+)?(?:internet|google|la web)\\s+.+")){
+            String query=command.replaceFirst("(?iu)^\\s*(?:busca|buscar)\\s+(?:en\\s+)?(?:internet|google|la web)\\s+","").trim();
+            search.setText(query);external(false);return;
+        }
+        if(words.matches("^(?:busca|buscar)\\s+(?:en\\s+)?youtube\\s+.+")){
+            String query=command.replaceFirst("(?iu)^\\s*(?:busca|buscar)\\s+(?:en\\s+)?youtube\\s+","").trim();
+            search.setText(query);external(true);return;
+        }
+        if(words.equals("abre chatgpt")||words.equals("abrir chatgpt")||words.equals("inicia chatgpt")||words.equals("abre la aplicacion chatgpt")){openChatGPT();return;}
+        String prompt=chatPrompt(command,words);
+        if(prompt!=null){openChatGPTWithPrompt(prompt);return;}
+        Matcher open=Pattern.compile("^(?:abre|abrir|inicia|iniciar|ejecuta|ejecutar)\\s+(?:la\\s+)?(?:app\\s+de\\s+|aplicacion\\s+de\\s+|app\\s+|aplicacion\\s+)?(.+)$").matcher(words);
+        if(open.matches()){openVoiceApp(command.substring(open.start(1),open.end(1)).trim());return;}
+        openChatGPTWithPrompt(command);
+    }
+    String chatPrompt(String command,String words){
+        Matcher m=Pattern.compile("^(?:pregunta(?:le)?\\s+(?:a|en)\\s+chatgpt|consulta(?:le)?\\s+(?:a|en)?\\s*chatgpt|busca(?:r)?\\s+en\\s+chatgpt|chatgpt)\\s+(.+)$").matcher(words);
+        if(m.matches())return command.substring(m.start(1),m.end(1)).trim();
+        m=Pattern.compile("^abre\\s+chatgpt\\s+y\\s+(?:pregunta|consulta|busca)\\s+(.+)$").matcher(words);
+        if(m.matches())return command.substring(m.start(1),m.end(1)).trim();
+        return null;
+    }
+    void openChatGPTWithPrompt(String prompt){
+        String question=prompt==null?"":prompt.trim();if(question.isEmpty()){openChatGPT();return;}
+        Intent share=new Intent(Intent.ACTION_SEND);share.setType("text/plain");share.putExtra(Intent.EXTRA_TEXT,question);share.setPackage(CHATGPT_PACKAGE);
+        try{if(share.resolveActivity(getPackageManager())!=null){startActivity(share);finish();return;}}catch(Exception ignored){}
+        android.content.ClipboardManager clipboard=(android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE);
+        if(clipboard!=null)clipboard.setPrimaryClip(ClipData.newPlainText("Pregunta para ChatGPT",question));
+        Intent launch=getPackageManager().getLaunchIntentForPackage(CHATGPT_PACKAGE);
+        if(launch==null){message("ChatGPT no esta instalado. La pregunta quedo copiada para usarla despues.");return;}
+        try{startActivity(launch);Toast.makeText(this,"Pregunta copiada. Pegala en ChatGPT.",Toast.LENGTH_LONG).show();finish();}
+        catch(ActivityNotFoundException error){message("No se pudo abrir ChatGPT; la pregunta quedo copiada.");}
+    }
+    void openVoiceApp(String spokenName){
+        String wanted=voiceWords(spokenName).trim();ArrayList<Entry> matches=new ArrayList<>();
+        for(Entry app:apps){String name=voiceWords(app.label).trim();if(name.equals(wanted))matches.add(app);}
+        if(matches.isEmpty())for(Entry app:apps){String name=voiceWords(app.label).trim();if(name.startsWith(wanted)||name.contains(wanted))matches.add(app);}
+        if(matches.size()==1){open(matches.get(0));return;}
+        if(matches.isEmpty()){message("No encontre una aplicacion llamada: "+spokenName);return;}
+        String[] labels=new String[matches.size()];for(int i=0;i<labels.length;i++)labels[i]=matches.get(i).label;
+        new AlertDialog.Builder(this).setTitle("Elige una aplicacion").setItems(labels,(d,i)->open(matches.get(i))).setNegativeButton("Cancelar",null).show();
+    }
+    void prepareVoiceWhatsApp(String spokenName,String body){
+        if(!hasContacts()){message("Activa Contactos en Ajustes de Lupa para elegir a quien escribir.");return;}
+        String wanted=voiceWords(spokenName).trim();ArrayList<Entry> matches=new ArrayList<>();
+        for(Entry contact:contacts)if(contact.kind==1&&contact.whatsappTarget!=null&&voiceWords(contact.label).trim().equals(wanted))matches.add(contact);
+        if(matches.isEmpty()){message("No encontre un contacto de WhatsApp que coincida exactamente con: "+spokenName);return;}
+        if(matches.size()==1){confirmVoiceWhatsApp(matches.get(0),body);return;}
+        String[] labels=new String[matches.size()];for(int i=0;i<labels.length;i++)labels[i]=matches.get(i).label+" · "+whatsappLastDigits(matches.get(i).whatsappTarget);
+        new AlertDialog.Builder(this).setTitle("A cual contacto?").setItems(labels,(d,i)->confirmVoiceWhatsApp(matches.get(i),body)).setNegativeButton("Cancelar",null).show();
+    }
+    String whatsappLastDigits(String link){String number=Uri.parse(link).getLastPathSegment();return number==null?"WhatsApp":"••"+(number.length()>4?number.substring(number.length()-4):number);}
+    void confirmVoiceWhatsApp(Entry contact,String body){
+        new AlertDialog.Builder(this).setTitle("Revisa el mensaje").setMessage("Destinatario: "+contact.label+" ("+whatsappLastDigits(contact.whatsappTarget)+")\n\n"+body+"\n\nWhatsApp abrira el mensaje preparado. Toca Enviar alli para mandarlo.").setPositiveButton("Abrir WhatsApp",(d,w)->{
+            Uri uri=Uri.parse(contact.whatsappTarget).buildUpon().appendQueryParameter("text",body).build();Intent intent=new Intent(Intent.ACTION_VIEW,uri).setPackage(WHATSAPP_PACKAGE);
+            try{startActivity(intent);finish();}catch(Exception error){message("No se pudo abrir WhatsApp. Revisa que este instalado y que el contacto este sincronizado.");}
+        }).setNegativeButton("Cancelar",null).show();
+    }
     void startVoice(){
         Intent intent=new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,"Habla para buscar");
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT,"Di Jarvis y tu pregunta o accion, o dicta una busqueda");
         try{startActivityForResult(intent,VOICE_REQUEST);}catch(ActivityNotFoundException error){message("No hay reconocimiento de voz disponible. Activa un servicio de voz o usa el micrófono del teclado.");}
     }
     void lookupManga(Button button){
@@ -280,7 +357,7 @@ public final class MainActivity extends Activity {
     void chooseAssistant(){try{RoleManager roles=getSystemService(RoleManager.class);if(roles!=null&&roles.isRoleAvailable(RoleManager.ROLE_ASSISTANT)&&!roles.isRoleHeld(RoleManager.ROLE_ASSISTANT)){startActivityForResult(roles.createRequestRoleIntent(RoleManager.ROLE_ASSISTANT),ASSISTANT_REQUEST);return;}startActivity(new Intent(Settings.ACTION_VOICE_INPUT_SETTINGS));}catch(Exception e){try{startActivity(new Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));}catch(Exception ignored){message("En Ajustes de Android, busca Asistente digital y selecciona Lupa.");}}}
     void chooseFolder(){try{Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION|Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);startActivityForResult(i,TREE_REQUEST);}catch(Exception e){message("No se encontró el selector de carpetas de Android.");}}
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] grants){super.onRequestPermissionsResult(request,permissions,grants);if(request==CONTACTS_REQUEST){if(hasContacts())loadContacts();else {contacts=Collections.emptyList();contactStatus="Contactos sin permiso. Puedes activarlos en Ajustes de Android.";refresh();}}}
-    @Override public void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==VOICE_REQUEST&&result==RESULT_OK&&data!=null){ArrayList<String> spoken=data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);if(spoken!=null&&!spoken.isEmpty()&&spoken.get(0)!=null){search.setText(spoken.get(0));search.setSelection(search.length());}return;}if(request==TREE_REQUEST&&result==RESULT_OK&&data!=null&&data.getData()!=null){Uri tree=data.getData();try{getContentResolver().takePersistableUriPermission(tree,data.getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION);Set<String> trees=new HashSet<>(prefs.getStringSet("trees",Collections.emptySet()));trees.add(tree.toString());prefs.edit().putStringSet("trees",trees).apply();worker.execute(this::scanFiles);}catch(Exception e){message("No se pudo conservar el acceso. Elige la carpeta otra vez.");}}}
+    @Override public void onActivityResult(int request,int result,Intent data){super.onActivityResult(request,result,data);if(request==VOICE_REQUEST&&result==RESULT_OK&&data!=null){ArrayList<String> spoken=data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);if(spoken!=null&&!spoken.isEmpty()&&spoken.get(0)!=null){handleVoice(spoken.get(0));}return;}if(request==TREE_REQUEST&&result==RESULT_OK&&data!=null&&data.getData()!=null){Uri tree=data.getData();try{getContentResolver().takePersistableUriPermission(tree,data.getFlags()&Intent.FLAG_GRANT_READ_URI_PERMISSION);Set<String> trees=new HashSet<>(prefs.getStringSet("trees",Collections.emptySet()));trees.add(tree.toString());prefs.edit().putStringSet("trees",trees).apply();worker.execute(this::scanFiles);}catch(Exception e){message("No se pudo conservar el acceso. Elige la carpeta otra vez.");}}}
     void manageFolders(){Set<String> saved=prefs.getStringSet("trees",Collections.emptySet());if(saved.isEmpty()){message("Todavía no has añadido carpetas.");return;}ArrayList<String> uris=new ArrayList<>(saved);String[] names=new String[uris.size()];for(int i=0;i<names.length;i++){try{names[i]=Uri.decode(DocumentsContract.getTreeDocumentId(Uri.parse(uris.get(i))));}catch(Exception e){names[i]="Carpeta "+(i+1);}}new AlertDialog.Builder(this).setTitle("Retirar una carpeta").setItems(names,(d,n)->{String removed=uris.get(n);Set<String> next=new HashSet<>(prefs.getStringSet("trees",Collections.emptySet()));next.remove(removed);prefs.edit().putStringSet("trees",next).apply();try{getContentResolver().releasePersistableUriPermission(Uri.parse(removed),Intent.FLAG_GRANT_READ_URI_PERMISSION);}catch(Exception ignored){}files=Collections.emptyList();new File(getFilesDir(),"file-index.json").delete();refresh();worker.execute(this::scanFiles);}).setNegativeButton("Cancelar",null).show();}
     void loadFileCache(){try{File cache=new File(getFilesDir(),"file-index.json");if(!cache.exists())return;StringBuilder content=new StringBuilder();try(Reader reader=new InputStreamReader(new FileInputStream(cache),"UTF-8")){char[] buf=new char[8192];int n;while((n=reader.read(buf))!=-1)content.append(buf,0,n);}JSONArray data=new JSONArray(content.toString());ArrayList<Entry> out=new ArrayList<>();for(int i=0;i<data.length();i++){JSONArray e=data.getJSONArray(i);out.add(new Entry(2,e.getString(0),e.getString(1),e.getString(2),null));}files=out;fileStatus=files.size()+" archivos en el índice local.";}catch(Exception ignored){fileStatus="Elige carpetas para actualizar el índice de archivos.";}}
     synchronized void scanFiles(){

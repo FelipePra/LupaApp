@@ -10,7 +10,7 @@ foreach ($dirLupa in @('generated','classes','dex')) { New-Item -ItemType Direct
 function Confirmar-Lupa($etapa) { if ($LASTEXITCODE -ne 0) { throw ('Fallo en ' + $etapa) } }
 & (Join-Path $buildToolsLupa 'aapt2.exe') compile --dir (Join-Path $PSScriptRoot 'res') -o (Join-Path $outLupa 'resources.zip')
 Confirmar-Lupa 'compilar recursos'
-& (Join-Path $buildToolsLupa 'aapt2.exe') link -o (Join-Path $outLupa 'base.apk') --manifest (Join-Path $PSScriptRoot 'AndroidManifest.xml') -I $androidJarLupa --java (Join-Path $outLupa 'generated') --min-sdk-version 30 --target-sdk-version 35 --version-code 7 --version-name 1.6 (Join-Path $outLupa 'resources.zip')
+& (Join-Path $buildToolsLupa 'aapt2.exe') link -o (Join-Path $outLupa 'base.apk') --manifest (Join-Path $PSScriptRoot 'AndroidManifest.xml') -I $androidJarLupa --java (Join-Path $outLupa 'generated') --min-sdk-version 30 --target-sdk-version 35 --version-code 8 --version-name 1.7 (Join-Path $outLupa 'resources.zip')
 Confirmar-Lupa 'enlazar recursos'
 $sourcesLupa = @(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Recurse -Filter *.java | ForEach-Object FullName) + @(Get-ChildItem -LiteralPath (Join-Path $outLupa 'generated') -Recurse -Filter *.java | ForEach-Object FullName)
 & (Join-Path $jdkLupa 'javac.exe') -encoding UTF-8 --release 8 -classpath $androidJarLupa -d (Join-Path $outLupa 'classes') @sourcesLupa
