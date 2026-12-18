@@ -1,5 +1,7 @@
 # Lupa
 
+Para trasladar el proyecto a otro equipo y continuar el trabajo, sigue [TRANSFERENCIA.md](TRANSFERENCIA.md).
+
 Lupa 1.6 para Android 11 o posterior, preparada para el Xiaomi 15T Pro con HyperOS 4.
 
 El botón GPT de la barra abre directamente la aplicación de ChatGPT instalada.
