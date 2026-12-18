@@ -6,4 +6,4 @@ Usa Cámara para tomar una fotografía temporal o Elegir foto para abrir el sele
 
 Las fotos se procesan en el dispositivo. La cámara se abre mediante la aplicación de cámara instalada y la fotografía temporal se elimina después de cargarla. Las paletas guardadas pertenecen al almacenamiento de la aplicación y se borrarán si se desinstala.
 
-Para compilar ejecuta Compilar.ps1 con PowerShell. El archivo colores-local.jks contiene la clave necesaria para instalar actualizaciones y debe conservarse.
+Para compilar ejecuta Compilar.ps1 con PowerShell. El archivo colores-local.jks contiene la clave necesaria para instalar actualizaciones; consérvalo y transfiérelo por separado al cambiar de equipo. Git lo excluye del repositorio.
