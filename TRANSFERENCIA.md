@@ -36,12 +36,11 @@ La primera orden genera `Lupa.apk`; la segunda genera `colores/Paleta.apk`. Los 
 
 ## Claves de firma: necesarias para actualizar las apps instaladas
 
-Las claves se excluyen del repositorio por seguridad. Si las APK del nuevo PC deben actualizar Lupa y Paleta que ya están instaladas en el teléfono, transfiere de forma privada las claves del computador original **antes de compilar**:
+La clave de Lupa está en la raíz de este repositorio privado porque se necesita para actualizar la app existente. Descarga `lupa-local.jks` del repositorio y déjala en la raíz de `LupaApp/` **antes de compilar**. Mantén privado el repositorio y no compartas el archivo públicamente.
 
-- `lupa-local.jks` → raíz de `LupaApp/`
-- `colores-local.jks` → `LupaApp/colores/`
+La clave de Paleta sigue fuera del repositorio. Si quieres actualizar Paleta que ya está instalada, transfiere `colores-local.jks` del computador original por separado y déjala en `LupaApp/colores/` antes de compilar.
 
-No las subas a GitHub ni las incluyas en una copia pública. Si compilas sin la clave original, el script crea una nueva y Android no permitirá instalar esa APK encima de la aplicación existente; desinstalarla podría borrar sus datos locales.
+Si compilas sin la clave original de una app, el script crea una nueva y Android no permitirá instalar esa APK encima de la aplicación existente; desinstalarla podría borrar sus datos locales.
 
 Las paletas guardadas por Paleta se almacenan en los datos privados de la app en el teléfono. Esta guía y el repositorio no las respaldan ni las trasladan.
 
@@ -68,4 +67,4 @@ Para retomar el widget, revisa también el código de la web Manga Blossom y su 
 
 ## Instrucción para el siguiente asistente
 
-Lee este archivo junto con `README.md`, `DESIGN.md` y `PRODUCT.md`. Después continúa desde el estado descrito aquí, conserva privado el repositorio y mantén las claves de firma fuera de Git.
+Lee este archivo junto con `README.md`, `DESIGN.md` y `PRODUCT.md`. Después continúa desde el estado descrito aquí, conserva privado el repositorio y no publiques las claves de firma.

@@ -40,7 +40,7 @@ Lupa usa el permiso de Internet para consultar el catálogo al pulsar Manga. Sol
 
 ## Compilación
 
-Ejecuta `Preparar-herramientas.ps1` una vez y `Compilar.ps1` para generar `Lupa.apk`. Se usan JDK 17 de Microsoft y Android SDK Platform / Build Tools 35 de Google. El script compila Java, produce DEX, alinea, firma y verifica la APK sin Gradle ni dependencias externas. La clave `lupa-local.jks` es exclusivamente local y permite instalar futuras actualizaciones; no se incluye en el repositorio. La contraseña de compilación está en el script y no debe tratarse como una clave de publicación.
+Ejecuta `Preparar-herramientas.ps1` una vez y `Compilar.ps1` para generar `Lupa.apk`. Se usan JDK 17 de Microsoft y Android SDK Platform / Build Tools 35 de Google. El script compila Java, produce DEX, alinea, firma y verifica la APK sin Gradle ni dependencias externas. La clave `lupa-local.jks` permite instalar futuras actualizaciones y está guardada en la raíz de este repositorio privado para trasladar Lupa. Mantén el repositorio privado. La contraseña de compilación está en el script y no debe tratarse como una clave de publicación.
 
 La app oficial de ChatGPT no ofrece un enlace público documentado para rellenar automáticamente una pregunta dentro de su campo de texto. Lupa intenta compartir la pregunta con ChatGPT; si esa app no acepta el texto, copia la pregunta y abre ChatGPT para que puedas pegarla.
 
@@ -50,7 +50,7 @@ Para compilar Paleta desde la carpeta raíz, ejecuta `colores/Compilar.ps1` desp
 
 Clona este repositorio privado y ejecuta `Preparar-herramientas.ps1` en Windows PowerShell. Luego compila Lupa con `Compilar.ps1` y Paleta con `colores/Compilar.ps1`.
 
-Las claves `lupa-local.jks` y `colores/colores-local.jks` no se suben. Si quieres que las APK nuevas puedan actualizar las apps ya instaladas, copia ambas claves al otro equipo por separado y antes de compilar. Sin ellas se generarán claves nuevas y Android no aceptará esas APK como actualización de las actuales.
+`lupa-local.jks` está en la raíz de este repositorio privado. `colores/colores-local.jks` no se sube y debe transferirse por separado. Copia las claves a sus rutas antes de compilar si necesitas que las APK actualicen las apps instaladas. Sin la clave correspondiente se generará una nueva y Android no aceptará esa APK como actualización de la actual.
 
 ## Restaurar el asistente anterior
 
